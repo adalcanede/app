@@ -35,7 +35,10 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f
 <script>
 var DEVK = 'ada-dev', APP = 'https://script.google.com/macros/s/AKfycbxpRMCAw3OybJVoMTU_29PTIn0BadUTkAJAWBo11UAERamM30T5RK53caJGikBLCfMlfA/exec', BIOK = 'ada-bio', NAOK = 'ada-bio-nao';
 function el(i) { return document.getElementById(i); }
-function abrir(extra) { var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?pais=1&app=1' + (extra || ''); }
+function dispId() { try { var d = localStorage.getItem('ada-did'); if (!d) { d = b64(rnd(12)).replace(/[^A-Za-z0-9]/g, ''); localStorage.setItem('ada-did', d); } return d; } catch (e) { return ''; } }
+function instalada() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function tipoDisp() { return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Outro'; }
+function abrir(extra) { extra = (extra || '') + '&did=' + dispId() + '&inst=' + (instalada() ? 1 : 0) + '&disp=' + tipoDisp(); var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?pais=1&app=1' + (extra || ''); }
 function b64(u8) { return btoa(String.fromCharCode.apply(null, new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function deB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
