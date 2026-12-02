@@ -13,17 +13,75 @@
 <link rel="icon" href="/ada-192.png">
 <link rel="apple-touch-icon" href="/ada-180.png">
 <style>
-html,body{margin:0;height:100%;background:#2f5d45;overflow:hidden}
+html,body{margin:0;height:100%;background:#2f5d45;overflow:hidden;font-family:Barlow,Arial,sans-serif}
 iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f6f7f4;padding-top:env(safe-area-inset-top);box-sizing:border-box}
-#esp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:600 16px Barlow,Arial,sans-serif;transition:opacity .4s}
-#esp img{width:120px;height:120px;border-radius:50%;background:#fff;padding:6px}
+.ecra{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;box-sizing:border-box;transition:opacity .4s;z-index:5;background:#2f5d45}
+.ecra img{width:120px;height:120px;border-radius:50%;background:#fff;padding:6px}
+.ecra b{font-size:20px}.ecra button{font:600 17px Barlow,Arial,sans-serif;padding:14px 22px;border:0;border-radius:12px;background:#fff;color:#23412f;min-width:240px}
+.ecra .lig{background:transparent;color:#fff;text-decoration:underline;font-weight:500;font-size:15px;min-width:0}
+#oferta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1b201d;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0006;z-index:6;display:none;border-left:6px solid #2f5d45}
+#oferta p{margin:0 0 10px}#oferta button{font:600 15px Barlow,Arial;padding:10px 14px;border:0;border-radius:10px;margin-right:8px}
+#oferta .s{background:#2f5d45;color:#fff}#oferta .n{background:#e7eee9;color:#23412f}
 </style>
 </head>
 <body>
-<div id="esp"><img src="/ada-192.png" alt="ADA"><span>A abrir…</span></div>
-<iframe id="app" title="ADA – Backoffice" credentialless allow="camera; clipboard-write; fullscreen" src="https://script.google.com/macros/s/AKfycbxpRMCAw3OybJVoMTU_29PTIn0BadUTkAJAWBo11UAERamM30T5RK53caJGikBLCfMlfA/exec?bo=1&amp;app=1"></iframe>
+<div id="esp" class="ecra"><img src="/ada-192.png" alt="ADA"><span>A abrir…</span></div>
+<div id="bloq" class="ecra" style="display:none"><img src="/ada-192.png" alt="ADA"><b>Associação Desportiva de Alcanede</b><span>Backoffice</span>
+  <span style="font-size:15px;margin-top:6px">Como quer entrar?</span><button id="desb">Entrar com biometria</button><span id="bloqErro" style="min-height:1.2em;font-size:14px"></span><button id="semBio" style="background:transparent;color:#fff;border:2px solid #fff">Entrar com email e palavra-passe</button></div>
+<div id="oferta"><p><b>Entrar no Backoffice com a impressão digital ou o Face ID?</b><br><small>Neste telemóvel, durante 30 dias. Deixa de valer se mudar a palavra-passe ou se o acesso for desativado.</small></p>
+  <button class="s" id="ofSim">Sim, ativar</button><button class="n" id="ofNao">Agora não</button></div>
+<!-- credentialless: abre sem as contas Google do navegador (evita o erro "não é possível abrir o ficheiro" com várias contas) -->
+<iframe id="app" title="ADA – Backoffice" credentialless allow="camera; clipboard-write; fullscreen"></iframe>
 <script>
-document.getElementById('app').addEventListener('load', function () { var e = document.getElementById('esp'); e.style.opacity = 0; setTimeout(function () { e.remove(); }, 450); });
+var DEVK = 'ada-bo-dev', APP = 'https://script.google.com/macros/s/AKfycbxpRMCAw3OybJVoMTU_29PTIn0BadUTkAJAWBo11UAERamM30T5RK53caJGikBLCfMlfA/exec', BIOK = 'ada-bo-bio', NAOK = 'ada-bo-bio-nao';
+function el(i) { return document.getElementById(i); }
+function dispId() { try { var d = localStorage.getItem('ada-did'); if (!d) { d = b64(rnd(12)).replace(/[^A-Za-z0-9]/g, ''); localStorage.setItem('ada-did', d); } return d; } catch (e) { return ''; } }
+function instalada() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function tipoDisp() { return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Outro'; }
+function abrir(extra) { var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?bo=1&app=1' + (extra || ''); }
+function b64(u8) { return btoa(String.fromCharCode.apply(null, new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function deB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
+function lerDev() { try { return localStorage.getItem(DEVK) || ''; } catch (e) { return ''; } }
+function apagarBio() { try { localStorage.removeItem(BIOK); localStorage.removeItem(DEVK); } catch (e) {} }
+function lerBio() { try { return localStorage.getItem(BIOK) || ''; } catch (e) { return ''; } }
+function bioDisponivel() { return window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }) : Promise.resolve(false); }
+// Envia uma mensagem para o Backoffice (está dentro de várias molduras do Google)
+function paraArea(msg) { (function vai(w, d) { try { w.postMessage(msg, '*'); } catch (e) {} if (d < 4) { try { for (var i = 0; i < w.frames.length; i++) vai(w.frames[i], d + 1); } catch (e) {} } })(el('app').contentWindow, 0); }
+// 1) Arranque: com biometria ativa, a app só abre depois de desbloquear
+if (lerBio() && lerDev()) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else abrir('');
+el('desb').onclick = function () {
+  el('bloqErro').textContent = '';
+  navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: deB64(lerBio()), transports: ['internal'] }] } })
+    .then(function () { DESBLOQ = true; el('bloq').style.display = 'none'; el('esp').style.display = 'flex'; el('esp').style.opacity = 1; abrir('&bio=1'); })
+    .catch(function () { el('bloqErro').textContent = 'Não foi possível confirmar. Tente de novo.'; });
+};
+var DESBLOQ = false;
+el('semBio').onclick = function () { el('bloq').style.display = 'none'; el('esp').style.display = 'flex'; abrir(''); };  // a biometria continua ativa para a próxima vez
+// 2) Depois de entrar com email e palavra-passe, propõe ativar a biometria
+window.addEventListener('message', function (e) {
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.ada) return;
+  var a = e.data.ada;
+  if (a === 'login' && !(lerBio() && lerDev())) {
+    var nao = 0; try { nao = Number(localStorage.getItem(NAOK) || 0); } catch (x) {}
+    if (nao > Date.now()) return;
+    bioDisponivel().then(function (ok) { if (ok) el('oferta').style.display = 'block'; });
+  }
+  // o código do dispositivo só é entregue ao Backoffice depois de a biometria ter sido confirmada nesta abertura da app
+  if (a === 'pedeDev' && DESBLOQ && lerDev()) e.source.postMessage({ ada: 'dev', dt: lerDev() }, e.origin);
+  if (a === 'devInvalido') apagarBio();
+  if (a === 'bioOk') { try { if (e.data.dt) localStorage.setItem(DEVK, e.data.dt); } catch (x) {} el('oferta').style.display = 'none'; }
+  if (a === 'bioErro') { apagarBio(); el('oferta').style.display = 'none'; alert('Não foi possível ativar: ' + (e.data.m || '')); }
+  if (a === 'logout') { if (lerDev()) e.source.postMessage({ ada: 'devApagar', dt: lerDev() }, e.origin); apagarBio(); }
+});
+el('ofNao').onclick = function () { el('oferta').style.display = 'none'; try { localStorage.setItem(NAOK, String(Date.now() + 30 * 864e5)); } catch (e) {} };
+el('ofSim').onclick = function () {
+  navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'ADA', id: location.hostname }, user: { id: rnd(16), name: 'ADA Backoffice', displayName: 'ADA – Backoffice' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' } } })
+    .then(function (c) { try { localStorage.setItem(BIOK, b64(c.rawId)); } catch (e) {} paraArea({ ada: 'ativarBio', nome: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Telemóvel' }); })
+    .catch(function () { el('oferta').style.display = 'none'; });
+};
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 </script>
 </body>
