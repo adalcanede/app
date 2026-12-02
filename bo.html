@@ -62,10 +62,10 @@ el('semBio').onclick = function () { el('bloq').style.display = 'none'; el('esp'
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.ada) return;
   var a = e.data.ada;
-  if (a === 'login' && (e.data.forcar || !(lerBio() && lerDev()))) {
+  if (a === 'login' && !(lerBio() && lerDev())) {
     var nao = 0; try { nao = Number(localStorage.getItem(NAOK) || 0); } catch (x) {}
-    if (nao > Date.now() && !e.data.forcar) return;
-    bioDisponivel().then(function (ok) { if (ok) el('oferta').style.display = 'block'; else if (e.data.forcar) alert('Este telemóvel não tem impressão digital nem Face ID disponíveis para a app.'); });
+    if (nao > Date.now()) return;
+    bioDisponivel().then(function (ok) { if (ok) el('oferta').style.display = 'block'; });
   }
   // o código do dispositivo só é entregue ao Backoffice depois de a biometria ter sido confirmada nesta abertura da app
   if (a === 'pedeDev' && DESBLOQ && lerDev()) e.source.postMessage({ ada: 'dev', dt: lerDev() }, e.origin);
