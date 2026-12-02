@@ -1,0 +1,21 @@
+{
+  "name": "ADA – Associação Desportiva de Alcanede",
+  "short_name": "ADA",
+  "description": "Área do Atleta, Família e Sócio da Associação Desportiva de Alcanede (e Backoffice para quem tem acesso).",
+  "lang": "pt-PT",
+  "id": "/",
+  "start_url": "/?origem=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f5d45",
+  "theme_color": "#2f5d45",
+  "icons": [
+    { "src": "/ada-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ada-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ada-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Backoffice", "short_name": "Backoffice", "url": "/bo", "icons": [{ "src": "/ada-192.png", "sizes": "192x192" }] }
+  ]
+}
