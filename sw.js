@@ -1,5 +1,5 @@
 // App ADA: guarda só o "invólucro" (esta página e os ícones). Os dados vêm sempre do servidor da ADA.
-const V = 'ada-app-v2', BASE = ['/', '/bo', '/manifest.webmanifest', '/ada-192.png', '/ada-512.png', '/offline.html'];
+const V = 'ada-app-v3', BASE = ['/', '/bo', '/manifest.webmanifest', '/ada-192.png', '/ada-512.png', '/offline.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
