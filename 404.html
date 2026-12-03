@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ADA</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7f4;color:#1b201d;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.c{max-width:420px;margin:24px;padding:28px 24px;background:#fff;border:1px solid #d8e2dc;border-radius:16px;text-align:center}
+.m{font-weight:800;color:#23412f;letter-spacing:1px;font-size:13px}
+h1{font-size:22px;margin:14px 0 8px;color:#23412f}
+p{line-height:1.5;margin:8px 0}
+a{color:#2f5d45;font-weight:700}
+</style>
+</head>
+<body>
+<div class="c"><div class="m">ASSOCIAÇÃO DESPORTIVA DE ALCANEDE</div><div id="t"><p>A abrir…</p></div></div>
+<script>
+// Códigos QR da ADA: app.adalcanede.pt/q/CÓDIGO → destino definido no Backoffice (📱 Códigos QR).
+var EXEC = 'https://script.google.com/macros/s/AKfycbxpRMCAw3OybJVoMTU_29PTIn0BadUTkAJAWBo11UAERamM30T5RK53caJGikBLCfMlfA/exec';
+var t = document.getElementById('t'), m = location.pathname.match(/^\/q\/([A-Za-z0-9-]{1,24})\/?$/);
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function msg(h, p) { t.innerHTML = '<h1>' + esc(h) + '</h1><p>' + esc(p) + '</p><p><a href="https://www.adalcanede.pt">Ir para o site da ADA ›</a></p>'; }
+if (!m) msg('Página não encontrada', 'Esta página não existe.');
+else fetch(EXEC + '?q=' + encodeURIComponent(m[1]) + '&f=json', { credentials: 'omit' })
+  .then(function (r) { return r.json(); })
+  .then(function (r) { if (r.ok && /^https:\/\//.test(r.destino)) location.replace(r.destino); else msg(r.nome || 'ADA', r.msg || 'Este código QR não está disponível.'); })
+  .catch(function () { location.replace(EXEC + '?q=' + encodeURIComponent(m[1])); });
+</script>
+</body>
+</html>
