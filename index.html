@@ -19,6 +19,7 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f
 .ecra img{width:120px;height:120px;border-radius:50%;background:#fff;padding:6px}
 .ecra b{font-size:20px}.ecra button{font:600 17px Barlow,Arial,sans-serif;padding:14px 22px;border:0;border-radius:12px;background:#fff;color:#23412f;min-width:240px}
 .ecra .lig{background:transparent;color:#fff;text-decoration:underline;font-weight:500;font-size:15px;min-width:0}
+.ecra .site{background:#7B1232;color:#fff;box-shadow:0 2px 8px #0004}
 #oferta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1b201d;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0006;z-index:6;display:none;border-left:6px solid #2f5d45}
 #oferta p{margin:0 0 10px}#oferta button{font:600 15px Barlow,Arial;padding:10px 14px;border:0;border-radius:10px;margin-right:8px}
 #oferta .s{background:#2f5d45;color:#fff}#oferta .n{background:#e7eee9;color:#23412f}
@@ -31,7 +32,7 @@ iframe#site{display:none;z-index:7;top:calc(48px + env(safe-area-inset-top));hei
 <body>
 <div id="esp" class="ecra"><img src="/ada-192.png" alt="ADA"><span>A abrir…</span></div>
 <div id="bloq" class="ecra" style="display:none"><img src="/ada-192.png" alt="ADA"><b>Associação Desportiva de Alcanede</b><span>Área do Atleta, Família e Sócio</span>
-  <span style="font-size:15px;margin-top:6px">Como quer entrar?</span><button id="desb">Entrar com biometria</button><span id="bloqErro" style="min-height:1.2em;font-size:14px"></span><button id="semBio" style="background:transparent;color:#fff;border:2px solid #fff">Entrar com email e palavra-passe</button><button class="lig" id="bloqSite">🌐 Ver o site da ADA</button></div>
+  <span style="font-size:15px;margin-top:6px">Como quer entrar?</span><button id="desb">Entrar com biometria</button><span id="bloqErro" style="min-height:1.2em;font-size:14px"></span><button id="semBio" style="background:transparent;color:#fff;border:2px solid #fff">Entrar com email e palavra-passe</button><span style="font-size:14px;opacity:.8;margin-top:4px">ou</span><button class="site" id="bloqSite">🌐 Ver o site da ADA</button></div>
 <div id="oferta"><p><b>Abrir a ADA com a impressão digital ou o Face ID?</b><br><small>Fica com a sessão guardada neste telemóvel e só abre depois de confirmar que é você.</small></p>
   <button class="s" id="ofSim">Sim, ativar</button><button class="n" id="ofNao">Agora não</button></div>
 <!-- credentialless: abre sem as contas Google do navegador (evita o erro "não é possível abrir o ficheiro" com várias contas) -->
