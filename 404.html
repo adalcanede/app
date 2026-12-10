@@ -12,21 +12,61 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 h1{font-size:22px;margin:14px 0 8px;color:#23412f}
 p{line-height:1.5;margin:8px 0}
 a{color:#2f5d45;font-weight:700}
+/* Validação do código pessoal (app.adalcanede.pt/v/CÓDIGO) */
+body.v{display:block;background:#F4F5F3}
+.vt{background:#24493A;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.vt img{width:46px;height:46px;border-radius:50%;background:#fff}
+.vt b{display:block;font-size:20px;letter-spacing:1px}.vt small{opacity:.85;font-size:13px}
+.vc{max-width:460px;margin:0 auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.vs{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4A4A4A}
+.vl{border:2px solid;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.vl b{display:block;font-size:17px}.vl span{font-size:14px}
+.vok{background:#E3EFE6;border-color:#1F6B3A}.vok b{color:#1F6B3A}
+.vno{background:#FBE9E9;border-color:#9B2525}.vno b{color:#9B2525}
+.vna{background:#EFEFEF;border-color:#6B6B6B}.vna b{color:#4A4A4A}
+.vi{background:#fff;border:1px solid #D9D9D9;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.vi span{color:#4A4A4A}
+.vn{font-size:12px;color:#4A4A4A;line-height:1.45;margin:0}
+.vh{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<div class="c"><div class="m">ASSOCIAÇÃO DESPORTIVA DE ALCANEDE</div><div id="t"><p>A abrir…</p></div></div>
+<div class="c" id="caixa"><div class="m">ASSOCIAÇÃO DESPORTIVA DE ALCANEDE</div><div id="t"><p>A abrir…</p></div></div>
 <script>
 // Códigos QR da ADA: app.adalcanede.pt/q/CÓDIGO → destino definido no Backoffice (📱 Códigos QR).
+// Código pessoal: app.adalcanede.pt/v/CÓDIGO → validação no momento (protocolos, campanhas e incentivos).
 var EXEC = 'https://script.google.com/macros/s/AKfycbxpRMCAw3OybJVoMTU_29PTIn0BadUTkAJAWBo11UAERamM30T5RK53caJGikBLCfMlfA/exec';
-var t = document.getElementById('t'), m = location.pathname.match(/^\/q\/([A-Za-z0-9-]{1,24})\/?$/);
+var t = document.getElementById('t'), m = location.pathname.match(/^\/q\/([A-Za-z0-9-]{1,24})\/?$/), mv = location.pathname.match(/^\/v\/([A-Za-z0-9-]{6,20})\/?$/);
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(h, p) { t.innerHTML = '<h1>' + esc(h) + '</h1><p>' + esc(p) + '</p><p><a href="https://www.adalcanede.pt">Ir para o site da ADA ›</a></p>'; }
-if (!m) msg('Página não encontrada', 'Esta página não existe.');
-else fetch(EXEC + '?q=' + encodeURIComponent(m[1]) + '&f=json', { credentials: 'omit' })
+var ICON = { ok: '<path d="M7 12.5l3.2 3.2L17 9"></path>', no: '<path d="M8 8l8 8M16 8l-8 8"></path>', na: '<path d="M8 12h8"></path>' };
+function linha(l) {
+  var k = l.ok === true ? 'ok' : l.ok === false ? 'no' : 'na', cor = { ok: '#1F6B3A', no: '#9B2525', na: '#6B6B6B' }[k];
+  return '<div class="vl v' + k + '"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle>' + ICON[k] + '</svg><div><b>' + esc(l.titulo) + '</b><span>' + esc(l.texto) + '</span></div></div>';
+}
+function hora() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+function validacao(r) {
+  document.title = 'ADA · Validação';
+  document.body.className = 'v';
+  var topo = '<div class="vt"><img src="/ada-192.png" alt="Emblema da ADA"><div><b>VALIDAÇÃO ADA</b><small>' + esc(r.codigo || '') + (r.quem ? ' · ' + esc(r.quem) : '') + '</small></div></div>';
+  var corpo;
+  if (!r.ok) corpo = '<div class="vl vno"><div><b>Código não válido</b><span>' + esc(r.msg || 'Este código não é válido.') + '</span></div></div>' +
+    '<div class="vi"><span>Verificado</span><b>' + esc(r.verificado || '') + '</b><span>Agora</span><b class="vh" id="vh">' + hora() + '</b></div>';
+  else corpo = '<span class="vs">Estado neste momento</span>' + (r.linhas || []).map(linha).join('') +
+    '<div class="vi"><span>Verificado</span><b>' + esc(r.verificado || '') + '</b><span>Agora</span><b class="vh" id="vh">' + hora() + '</b><span>Benefícios</span><b>' + esc(r.descontos || '') + '</b></div>';
+  corpo += '<p class="vn">Um só código pessoal por pessoa, para validar no momento protocolos, campanhas e incentivos. A hora ao segundo confirma que não é uma captura de ecrã. ' + (r.menor ? 'Atleta menor: não aparece o nome nem as iniciais.' : 'Não mostra outros dados.') + '</p>';
+  document.getElementById('caixa').outerHTML = topo + '<div class="vc">' + corpo + '</div>';
+  setInterval(function () { var h = document.getElementById('vh'); if (h) h.textContent = hora(); }, 1000);
+}
+if (mv) fetch(EXEC + '?v=' + encodeURIComponent(mv[1]), { credentials: 'omit' })
   .then(function (r) { return r.json(); })
-  .then(function (r) { if (r.ok && /^https:\/\//.test(r.destino)) location.replace(r.destino); else msg(r.nome || 'ADA', r.msg || 'Este código QR não está disponível.'); })
-  .catch(function () { location.replace(EXEC + '?q=' + encodeURIComponent(m[1])); });
+  .then(validacao)
+  .catch(function () { msg('Validação ADA', 'Não foi possível validar neste momento. Verifique a ligação à internet e tente de novo.'); });
+else if (!m) msg('Página não encontrada', 'Esta página não existe.');
+else fetch(EXEC + '?q=' + encodeURIComponent(m[1]) + '&f=json', { credentials: 'omit' })
+.then(function (r) { return r.json(); })
+.then(function (r) { if (r.ok && /^https:\/\//.test(r.destino)) location.replace(r.destino); else msg(r.nome || 'ADA', r.msg || 'Este código QR não está disponível.'); })
+.catch(function () { location.replace(EXEC + '?q=' + encodeURIComponent(m[1])); });
 </script>
 </body>
 </html>
