@@ -22,12 +22,20 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f
 #oferta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1b201d;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0006;z-index:6;display:none;border-left:6px solid #2f5d45}
 #oferta p{margin:0 0 10px}#oferta button{font:600 15px Barlow,Arial;padding:10px 14px;border:0;border-radius:10px;margin-right:8px}
 #oferta .s{background:#2f5d45;color:#fff}#oferta .n{background:#e7eee9;color:#23412f}
+
+#login form,#escolha .cx{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:left}
+#login label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+#login input{font:400 17px Barlow,Arial,sans-serif;padding:12px 12px;border:0;border-radius:10px;color:#1b201d;background:#fff}
+#login .erro{min-height:1.2em;font-size:14px;color:#ffd7d7;text-align:center}
+#escolha .op{display:block;width:100%;text-align:left;background:#fff;color:#23412f;border:0;border-radius:12px;padding:14px 16px;font:600 17px Barlow,Arial,sans-serif}
+#escolha .op small{display:block;font-weight:400;font-size:14px;opacity:.75}
 </style>
 </head>
 <body>
 <div id="esp" class="ecra"><img src="/ada-192.png" alt="ADA"><span>A abrir…</span></div>
 <div id="bloq" class="ecra" style="display:none"><img src="/ada-192.png" alt="ADA"><b>Associação Desportiva de Alcanede</b><span>Backoffice</span>
 <span style="font-size:15px;margin-top:6px">Como quer entrar?</span><button id="desb">Entrar com biometria</button><span id="bloqErro" style="min-height:1.2em;font-size:14px"></span><button id="semBio" style="background:transparent;color:#fff;border:2px solid #fff">Entrar com email e palavra-passe</button></div>
+<div id="login" class="ecra" style="display:none"><img src="/ada-192.png" alt="ADA"><b>Associação Desportiva de Alcanede</b><span>Backoffice</span><form id="fLogin" method="post" action="#" autocomplete="on"><label>Email<input id="lEmail" name="username" type="email" autocomplete="username" inputmode="email" required></label><label>Palavra-passe<input id="lPw" name="password" type="password" autocomplete="current-password" required></label><button type="submit" id="lBtn">Entrar</button><span id="lErro" class="erro" role="alert"></span><button type="button" class="lig" id="lPrimeiro">Primeiro acesso ou esqueci-me da palavra-passe</button></form></div>
 <div id="oferta"><p><b>Entrar no Backoffice com a impressão digital ou o Face ID?</b><br><small>Neste telemóvel, durante 30 dias. Deixa de valer se mudar a palavra-passe ou se o acesso for desativado.</small></p>
 <button class="s" id="ofSim">Sim, ativar</button><button class="n" id="ofNao">Agora não</button></div>
 <!-- credentialless: abre sem as contas Google do navegador (evita o erro "não é possível abrir o ficheiro" com várias contas) -->
@@ -52,7 +60,30 @@ function bioDisponivel() { return window.PublicKeyCredential && PublicKeyCredent
 // Envia uma mensagem para o Backoffice (está dentro de várias molduras do Google)
 function paraArea(msg) { (function vai(w, d) { try { w.postMessage(msg, '*'); } catch (e) {} if (d < 4) { try { for (var i = 0; i < w.frames.length; i++) vai(w.frames[i], d + 1); } catch (e) {} } })(el('app').contentWindow, 0); }
 // 1) Arranque: com biometria ativa, a app só abre depois de desbloquear (a simulação "Ver como" abre logo)
-if (lerBio() && lerDev() && !TEMSIM) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else abrir('');
+
+// 0) Entrada na própria página (fora da moldura da Google): o telemóvel e o browser podem guardar e preencher a palavra-passe.
+function mostrarLogin(msg) { ['esp', 'bloq', 'escolha'].forEach(function (i) { var x = el(i); if (x) x.style.display = 'none'; }); el('login').style.display = 'flex'; el('lErro').textContent = msg || ''; var b = el('lBtn'); b.disabled = false; b.textContent = 'Entrar'; setTimeout(function () { (el('lEmail').value ? el('lPw') : el('lEmail')).focus(); }, 50); }
+function guardarPw(em, pw, nome) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: em, password: pw, name: nome || em })).catch(function () {}); } catch (e) {} }
+function abrirEsp() { el('login').style.display = 'none'; var x = el('escolha'); if (x) x.style.display = 'none'; var e = el('esp'); e.style.display = 'flex'; e.style.opacity = 1; }
+el('fLogin').onsubmit = function (ev) {
+  ev.preventDefault();
+  var em = el('lEmail').value.trim(), pw = el('lPw').value, b = el('lBtn');
+  if (!em || !pw) { el('lErro').textContent = 'Escreva o email e a palavra-passe.'; return; }
+  b.disabled = true; b.textContent = 'A entrar…'; el('lErro').textContent = '';
+  fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'login', email: em, senha: pw }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { if (!r || !r.ok) throw new Error((r && r.msg) || 'Não foi possível entrar.'); guardarPw(em, pw, r.nome); posEntrada(r); })
+    .catch(function (e) { b.disabled = false; b.textContent = 'Entrar'; el('lErro').textContent = (e && e.message && !/Failed to fetch|NetworkError|JSON/.test(e.message)) ? e.message : 'Sem ligação. Tente de novo.'; });
+};
+el('lPrimeiro').onclick = function () { abrirEsp(); abrir(''); };   // os ecrãs de primeiro acesso e recuperação continuam dentro da Área
+var BENT = (new URLSearchParams(location.search).get('bent') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80); if (BENT) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // vindo da entrada em app.adalcanede.pt
+function posEntrada(r) {
+  if (r.bo) { abrirEsp(); abrir('&bent=' + r.bo); }
+  else if (r.area) location.href = '/?ent=' + encodeURIComponent(r.area);
+  else mostrarLogin('Este email não tem acesso.');
+}
+if (BENT) abrir('&bent=' + BENT);
+else if (lerBio() && lerDev() && !TEMSIM) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else if (TEMSIM) abrir(''); else mostrarLogin();
 el('desb').onclick = function () {
 el('bloqErro').textContent = '';
 navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: deB64(lerBio()), transports: ['internal'] }] } })
@@ -60,7 +91,7 @@ navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.host
 .catch(function () { el('bloqErro').textContent = 'Não foi possível confirmar. Tente de novo.'; });
 };
 var DESBLOQ = false;
-el('semBio').onclick = function () { el('bloq').style.display = 'none'; el('esp').style.display = 'flex'; abrir(''); }; // a biometria continua ativa para a próxima vez
+el('semBio').onclick = function () { mostrarLogin(); }; // a biometria continua ativa para a próxima vez
 // 2) Depois de entrar com email e palavra-passe, propõe ativar a biometria
 window.addEventListener('message', function (e) {
 if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.ada) return;
@@ -75,7 +106,7 @@ if (a === 'pedeDev' && DESBLOQ && lerDev()) e.source.postMessage({ ada: 'dev', d
 if (a === 'devInvalido') apagarBio();
 if (a === 'bioOk') { try { if (e.data.dt) localStorage.setItem(DEVK, e.data.dt); } catch (x) {} el('oferta').style.display = 'none'; }
 if (a === 'bioErro') { apagarBio(); el('oferta').style.display = 'none'; alert('Não foi possível ativar: ' + (e.data.m || '')); }
-if (a === 'logout') { if (lerDev()) e.source.postMessage({ ada: 'devApagar', dt: lerDev() }, e.origin); apagarBio(); }
+if (a === 'logout') { if (lerDev()) e.source.postMessage({ ada: 'devApagar', dt: lerDev() }, e.origin); apagarBio(); mostrarLogin(); }
 });
 el('ofNao').onclick = function () { el('oferta').style.display = 'none'; try { localStorage.setItem(NAOK, String(Date.now() + 30 * 864e5)); } catch (e) {} };
 el('ofSim').onclick = function () {
