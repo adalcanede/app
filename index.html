@@ -45,8 +45,8 @@ function el(i) { return document.getElementById(i); }
 function dispId() { try { var d = localStorage.getItem('ada-did'); if (!d) { d = b64(rnd(12)).replace(/[^A-Za-z0-9]/g, ''); localStorage.setItem('ada-did', d); } return d; } catch (e) { return ''; } }
 function instalada() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 function tipoDisp() { return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Outro'; }
-function abrir(extra) { var qs = new URLSearchParams(location.search); ['pconv', 'fam'].forEach(function (k) { var v = (qs.get(k) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80); if (v) extra = (extra || '') + '&' + k + '=' + v; });  // link de convite / nova palavra-passe / validação vindo do email
-  extra = (extra || '') + '&did=' + dispId() + '&inst=' + (instalada() ? 1 : 0) + '&disp=' + tipoDisp(); var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?pais=1&app=1' + (extra || ''); }
+function abrir(extra) { var qs = new URLSearchParams(location.search); ['pconv', 'fam', 'ent'].forEach(function (k) { var v = (qs.get(k) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80); if (v) extra = (extra || '') + '&' + k + '=' + v; });  // link de convite / nova palavra-passe / validação vindo do email
+  extra = (extra || '') + '&did=' + dispId() + '&inst=' + (instalada() ? 1 : 0) + '&disp=' + tipoDisp(); var f = el('app'), mostrar = function () { var e = el('esp'); if (e.style.display === 'none') return; e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.onload = mostrar; setTimeout(mostrar, 12000);   // se o aviso de fim de carregamento não chegar (ex.: um elemento da página demora), mostra a Área na mesma ao fim de 12 s f.src = APP + '?pais=1&app=1' + (extra || ''); if (/[?&]ent=/.test(location.search)) try { history.replaceState(null, '', location.pathname); } catch (e) {} }   // o código de entrada vindo do Backoffice é de uso único: sai do endereço
 function b64(u8) { return btoa(String.fromCharCode.apply(null, new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function deB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
@@ -57,7 +57,7 @@ function bioDisponivel() { return window.PublicKeyCredential && PublicKeyCredent
 // Envia uma mensagem para a Área (está dentro de várias molduras do Google)
 function paraArea(msg) { (function vai(w, d) { try { w.postMessage(msg, '*'); } catch (e) {} if (d < 4) { try { for (var i = 0; i < w.frames.length; i++) vai(w.frames[i], d + 1); } catch (e) {} } })(el('app').contentWindow, 0); }
 // 1) Arranque: com biometria ativa, a app só abre depois de desbloquear
-var TEMLINK = /[?&](pconv|fam)=/.test(location.search);   // aberto por um link de email: vai direto ao ecrã do link
+var TEMLINK = /[?&](pconv|fam|ent)=/.test(location.search);   // aberto por um link de email: vai direto ao ecrã do link
 if (lerBio() && lerDev() && !TEMLINK) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else abrir('');
 el('desb').onclick = function () {
   el('bloqErro').textContent = '';
