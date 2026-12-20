@@ -47,7 +47,7 @@ function dispId() { try { var d = localStorage.getItem('ada-did'); if (!d) { d =
 function instalada() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 function tipoDisp() { return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Outro'; }
 // "Ver como" e separadores novos do Backoffice: passa o código de simulação (simc) e o menu a abrir (mod)
-function extraLink() { var qs = new URLSearchParams(location.search), x = ''; ['simc', 'mod'].forEach(function (k) { var v = (qs.get(k) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); if (v) x += '&' + k + '=' + v; }); return x; }
+function extraLink() { if (typeof XL0 === 'string') return XL0; var qs = new URLSearchParams(location.search), x = ''; ['simc', 'mod'].forEach(function (k) { var v = (qs.get(k) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); if (v) x += '&' + k + '=' + v; }); return x; }
 var TEMSIM = /[?&]simc=/.test(location.search);
 function abrir(extra) { var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?bo=1&app=1' + extraLink() + (extra || ''); }
 function b64(u8) { return btoa(String.fromCharCode.apply(null, new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -76,6 +76,7 @@ el('fLogin').onsubmit = function (ev) {
     .catch(function (e) { b.disabled = false; b.textContent = 'Entrar'; el('lErro').textContent = (e && e.message && !/Failed to fetch|NetworkError|JSON/.test(e.message)) ? e.message : 'Sem ligação. Tente de novo.'; });
 };
 el('lPrimeiro').onclick = function () { abrirEsp(); abrir(''); };   // os ecrãs de primeiro acesso e recuperação continuam dentro da Área
+var XL0 = extraLink();   // lido antes de limpar o endereço (mod=loja, simc)
 var BENT = (new URLSearchParams(location.search).get('bent') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80); if (BENT) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // vindo da entrada em app.adalcanede.pt
 function posEntrada(r) {
   if (r.bo) { abrirEsp(); abrir('&bent=' + r.bo); }
