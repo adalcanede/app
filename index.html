@@ -87,13 +87,14 @@ function ofertaBio() { if (lerBio() && lerDev()) return; var nao = 0; try { nao 
 function entrarArea(c) { abrirEsp(); abrir('&ent=' + c); setTimeout(ofertaBio, 4000); }
 function posEntrada(r) {
   // Ecrã de escolha: quem tem dois espaços, ou acesso à Loja (Administração ou perfil Loja), escolhe para onde vai
-  if ((r.area && r.bo) || (r.bo && r.loja)) { el('login').style.display = 'none'; el('escOla').textContent = 'Olá' + (r.nome ? ', ' + String(r.nome).split(' ')[0] : '') + '!'; el('escolha').style.display = 'flex';
-    var nOp = (r.area ? 1 : 0) + 1 + (r.loja ? 1 : 0); el('escTxt').textContent = nOp > 2 ? 'Para onde quer ir?' : 'Tem acesso a dois espaços. Para onde quer ir?';
+  var temBo = !!(r.bo || r.temBo), boUrl = function (mod) { var q = []; if (r.bo) q.push('bent=' + encodeURIComponent(r.bo)); if (mod) q.push('mod=' + mod); return '/bo' + (q.length ? '?' + q.join('&') : ''); };
+  if ((r.area && temBo) || (temBo && r.loja)) { el('login').style.display = 'none'; el('escOla').textContent = 'Olá' + (r.nome ? ', ' + String(r.nome).split(' ')[0] : '') + '!'; el('escolha').style.display = 'flex'; el('esp').style.display = 'none';
+    var nOp = (r.area ? 1 : 0) + 1 + (r.loja ? 1 : 0); el('escArea').firstChild.textContent = 'Famílias'; el('escTxt').textContent = nOp > 2 ? 'Para onde quer ir?' : 'Tem acesso a dois espaços. Para onde quer ir?';
     el('escArea').style.display = r.area ? '' : 'none'; el('escLoja').style.display = r.loja ? '' : 'none';
-    el('escArea').onclick = function () { entrarArea(r.area); }; el('escBo').onclick = function () { location.href = '/bo?bent=' + encodeURIComponent(r.bo); };
-    el('escLoja').onclick = function () { location.href = '/bo?bent=' + encodeURIComponent(r.bo) + '&mod=loja'; }; }
+    el('escArea').onclick = function () { entrarArea(r.area); }; el('escBo').onclick = function () { location.href = boUrl(''); };
+    el('escLoja').onclick = function () { location.href = boUrl('loja'); }; }
   else if (r.area) entrarArea(r.area);
-  else if (r.bo) location.href = '/bo?bent=' + encodeURIComponent(r.bo);
+  else if (temBo) location.href = boUrl('');
   else mostrarLogin('Este email não tem acesso.');
 }
 el('lSite').onclick = verSite;
@@ -101,10 +102,18 @@ if (lerBio() && lerDev() && !TEMLINK) { el('desb').textContent = tipoDisp() === 
 el('desb').onclick = function () {
   el('bloqErro').textContent = '';
   navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: deB64(lerBio()), transports: ['internal'] }] } })
-    .then(function () { DESBLOQ = true; el('bloq').style.display = 'none'; el('esp').style.display = 'flex'; el('esp').style.opacity = 1; abrir('&bio=1'); })
+    .then(function () { DESBLOQ = true; el('bloq').style.display = 'none'; el('esp').style.display = 'flex'; el('esp').style.opacity = 1; entrarBio(); })
     .catch(function () { el('bloqErro').textContent = 'Não foi possível confirmar. Tente de novo.'; });
 };
 var DESBLOQ = false;
+// Depois da impressão digital: pergunta ao servidor a que espaços a pessoa tem acesso e mostra o ecrã de escolha (como na entrada com palavra-passe)
+function entrarBio() {
+  var bdt = ''; try { bdt = localStorage.getItem('ada-bo-dev') || ''; } catch (e) {}
+  fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'bio', dt: lerDev(), bdt: bdt }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { if (!r || !r.ok) throw new Error((r && r.msg) || ''); posEntrada(r); })
+    .catch(function () { abrir('&bio=1'); });   // se falhar, entra como antes (a Área pede o código ao telemóvel)
+}
 // Site público dentro da app: um segundo quadro por cima da Área (a sessão da Área fica aberta por baixo)
 function verSite() { var s = el('site'); if (!s.getAttribute('src')) s.src = APP + '?app=1'; s.style.display = 'block'; el('siteBar').style.display = 'flex'; }
 function fecharSite() { el('site').style.display = 'none'; el('siteBar').style.display = 'none'; }
