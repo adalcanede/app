@@ -49,7 +49,12 @@ function tipoDisp() { return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' 
 // "Ver como" e separadores novos do Backoffice: passa o código de simulação (simc) e o menu a abrir (mod)
 function extraLink() { if (typeof XL0 === 'string') return XL0; var qs = new URLSearchParams(location.search), x = ''; ['simc', 'mod'].forEach(function (k) { var v = (qs.get(k) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); if (v) x += '&' + k + '=' + v; }); return x; }
 var TEMSIM = /[?&]simc=/.test(location.search);
-function abrir(extra) { var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?bo=1&app=1' + extraLink() + (extra || ''); }
+// v393: o Backoffice começa a carregar enquanto se escreve a palavra-passe; ao entrar recebe um código de uso único por mensagem
+var PRE_ON = false, PRONTO = null, PEND = '', PRE_T = 0;
+function preCarregar() { if (PRE_ON || el('app').src) return; PRE_ON = true; el('app').src = APP + '?bo=1&app=1&pre=1' + extraLink(); }
+function preEnviar() { if (PEND && PRONTO) { PRONTO.w.postMessage({ ada: 'bent', c: PEND }, PRONTO.o); PEND = ''; } }
+function esconderEsp() { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }
+function abrir(extra) { PRE_ON = false; PRONTO = null; PEND = ''; clearTimeout(PRE_T); var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?bo=1&app=1' + extraLink() + (extra || ''); }
 function b64(u8) { return btoa(String.fromCharCode.apply(null, new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function deB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
@@ -79,12 +84,13 @@ el('lPrimeiro').onclick = function () { abrirEsp(); abrir(''); };   // os ecrãs
 var XL0 = extraLink();   // lido antes de limpar o endereço (mod=loja, simc)
 var BENT = (new URLSearchParams(location.search).get('bent') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80); if (BENT) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // vindo da entrada em app.adalcanede.pt
 function posEntrada(r) {
-  if (r.bo) { abrirEsp(); abrir('&bent=' + r.bo); }
+  if (r.bo && PRE_ON) { abrirEsp(); PEND = r.bo; preEnviar(); var cod = r.bo; PRE_T = setTimeout(function () { if (PRE_ON) abrir('&bent=' + cod); }, 12000); }   // v393: Backoffice já carregado
+  else if (r.bo) { abrirEsp(); abrir('&bent=' + r.bo); }
   else if (r.area) location.href = '/?ent=' + encodeURIComponent(r.area);
   else mostrarLogin('Este email não tem acesso.');
 }
 if (BENT) abrir('&bent=' + BENT);
-else if (lerBio() && lerDev() && !TEMSIM) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else if (TEMSIM) abrir(''); else mostrarLogin();
+else if (lerBio() && lerDev() && !TEMSIM) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else if (TEMSIM) abrir(''); else { mostrarLogin(); preCarregar(); }
 el('desb').onclick = function () {
 el('bloqErro').textContent = '';
 navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: deB64(lerBio()), transports: ['internal'] }] } })
@@ -92,11 +98,14 @@ navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.host
 .catch(function () { el('bloqErro').textContent = 'Não foi possível confirmar. Tente de novo.'; });
 };
 var DESBLOQ = false;
-el('semBio').onclick = function () { mostrarLogin(); }; // a biometria continua ativa para a próxima vez
+el('semBio').onclick = function () { mostrarLogin(); preCarregar(); }; // a biometria continua ativa para a próxima vez
 // 2) Depois de entrar com email e palavra-passe, propõe ativar a biometria
 window.addEventListener('message', function (e) {
 if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.ada) return;
 var a = e.data.ada;
+if (a === 'pronto' && PRE_ON) { PRONTO = { w: e.source, o: e.origin }; preEnviar(); }   // v393
+if (a === 'login' && PRE_ON) { clearTimeout(PRE_T); PRE_ON = false; esconderEsp(); }
+if (a === 'bentErro' && PRE_ON) { clearTimeout(PRE_T); PRE_ON = false; el('app').removeAttribute('src'); mostrarLogin('Não foi possível entrar. Tente de novo.'); preCarregar(); }
 if (a === 'login' && !(lerBio() && lerDev())) {
 var nao = 0; try { nao = Number(localStorage.getItem(NAOK) || 0); } catch (x) {}
 if (nao > Date.now()) return;
