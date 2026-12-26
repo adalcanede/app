@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ADA – Backoffice (TESTE)</title>
+<meta name="theme-color" content="#2f5d45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADA">
+<link rel="manifest" href="/teste/manifest.webmanifest">
+<link rel="icon" href="/teste/adat-192.png">
+<link rel="apple-touch-icon" href="/teste/adat-180.png">
+<style>
+html,body{margin:0;height:100%;background:#2f5d45;overflow:hidden;font-family:Barlow,Arial,sans-serif}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f6f7f4;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+.ecra{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;box-sizing:border-box;transition:opacity .4s;z-index:5;background:#2f5d45}
+.ecra img{width:120px;height:120px;border-radius:50%;background:#fff;padding:6px}
+.ecra b{font-size:20px}.ecra button{font:600 17px Barlow,Arial,sans-serif;padding:14px 22px;border:0;border-radius:12px;background:#fff;color:#23412f;min-width:240px}
+.ecra .lig{background:transparent;color:#fff;text-decoration:underline;font-weight:500;font-size:15px;min-width:0}
+#oferta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1b201d;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0006;z-index:6;display:none;border-left:6px solid #2f5d45}
+#oferta p{margin:0 0 10px}#oferta button{font:600 15px Barlow,Arial;padding:10px 14px;border:0;border-radius:10px;margin-right:8px}
+#oferta .s{background:#2f5d45;color:#fff}#oferta .n{background:#e7eee9;color:#23412f}
+
+#login form,#escolha .cx{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:left}
+#login label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+#login input{font:400 17px Barlow,Arial,sans-serif;padding:12px 12px;border:0;border-radius:10px;color:#1b201d;background:#fff}
+#login .erro{min-height:1.2em;font-size:14px;color:#ffd7d7;text-align:center}
+#escolha .op{display:block;width:100%;text-align:left;background:#fff;color:#23412f;border:0;border-radius:12px;padding:14px 16px;font:600 17px Barlow,Arial,sans-serif}
+#escolha .op small{display:block;font-weight:400;font-size:14px;opacity:.75}
+</style>
+</head>
+<body>
+<div id="esp" class="ecra"><img src="/teste/adat-192.png" alt="ADA"><span>A abrir…</span></div>
+<div id="bloq" class="ecra" style="display:none"><img src="/teste/adat-192.png" alt="ADA"><b>Associação Desportiva de Alcanede</b><span>Backoffice</span>
+<span style="font-size:15px;margin-top:6px">Como quer entrar?</span><button id="desb">Entrar com biometria</button><span id="bloqErro" style="min-height:1.2em;font-size:14px"></span><button id="semBio" style="background:transparent;color:#fff;border:2px solid #fff">Entrar com email e palavra-passe</button></div>
+<div id="login" class="ecra" style="display:none"><img src="/teste/adat-192.png" alt="ADA"><b>Associação Desportiva de Alcanede</b><span>Backoffice · TESTE</span><form id="fLogin" method="post" action="#" autocomplete="on"><label>Email<input id="lEmail" name="username" type="email" autocomplete="username" inputmode="email" required></label><label>Palavra-passe<input id="lPw" name="password" type="password" autocomplete="current-password" required></label><button type="submit" id="lBtn">Entrar</button><span id="lErro" class="erro" role="alert"></span><button type="button" class="lig" id="lPrimeiro">Primeiro acesso ou esqueci-me da palavra-passe</button></form></div>
+<div id="oferta"><p><b>Entrar no Backoffice com a impressão digital ou o Face ID?</b><br><small>Neste telemóvel, durante 30 dias. Deixa de valer se mudar a palavra-passe ou se o acesso for desativado.</small></p>
+<button class="s" id="ofSim">Sim, ativar</button><button class="n" id="ofNao">Agora não</button></div>
+<!-- credentialless: abre sem as contas Google do navegador (evita o erro "não é possível abrir o ficheiro" com várias contas) -->
+<iframe id="app" title="ADA – Backoffice" credentialless allow="camera; clipboard-write; fullscreen"></iframe>
+<script>
+var DEVK = 'adat-bo-dev', APP = 'https://script.google.com/macros/s/AKfycbx4bHqkwFM7rGJBIqVD53i6bIZCBkDM19F_l6HQ3h3JppUVEcnCza3dum6cYwSOVPQ6aw/exec', BIOK = 'ada-bo-bio', NAOK = 'ada-bo-bio-nao';
+function el(i) { return document.getElementById(i); }
+function dispId() { try { var d = localStorage.getItem('adat-did'); if (!d) { d = b64(rnd(12)).replace(/[^A-Za-z0-9]/g, ''); localStorage.setItem('adat-did', d); } return d; } catch (e) { return ''; } }
+function instalada() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function tipoDisp() { return /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Outro'; }
+// "Ver como" e separadores novos do Backoffice: passa o código de simulação (simc) e o menu a abrir (mod)
+function extraLink() { if (typeof XL0 === 'string') return XL0; var qs = new URLSearchParams(location.search), x = ''; ['simc', 'mod'].forEach(function (k) { var v = (qs.get(k) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); if (v) x += '&' + k + '=' + v; }); return x; }
+var TEMSIM = /[?&]simc=/.test(location.search);
+// v393: o Backoffice começa a carregar enquanto se escreve a palavra-passe; ao entrar recebe um código de uso único por mensagem
+var PRE_ON = false, PRONTO = null, PEND = '', PRE_T = 0;
+function preCarregar() { if (PRE_ON || el('app').src) return; PRE_ON = true; el('app').src = APP + '?bo=1&app=1&teste=1&pre=1' + extraLink(); }
+function preEnviar() { if (PEND && PRONTO) { PRONTO.w.postMessage({ ada: 'bent', c: PEND }, PRONTO.o); PEND = ''; } }
+function esconderEsp() { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }
+function abrir(extra) { PRE_ON = false; PRONTO = null; PEND = ''; clearTimeout(PRE_T); var f = el('app'); f.onload = function () { var e = el('esp'); e.style.opacity = 0; setTimeout(function () { e.style.display = 'none'; }, 450); }; f.src = APP + '?bo=1&app=1&teste=1' + extraLink() + (extra || ''); }
+function b64(u8) { return btoa(String.fromCharCode.apply(null, new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function deB64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
+function lerDev() { try { return localStorage.getItem(DEVK) || ''; } catch (e) { return ''; } }
+function apagarBio() { try { localStorage.removeItem(BIOK); localStorage.removeItem(DEVK); } catch (e) {} }
+function lerBio() { try { return localStorage.getItem(BIOK) || ''; } catch (e) { return ''; } }
+function bioDisponivel() { return window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }) : Promise.resolve(false); }
+// Envia uma mensagem para o Backoffice (está dentro de várias molduras do Google)
+function paraArea(msg) { (function vai(w, d) { try { w.postMessage(msg, '*'); } catch (e) {} if (d < 4) { try { for (var i = 0; i < w.frames.length; i++) vai(w.frames[i], d + 1); } catch (e) {} } })(el('app').contentWindow, 0); }
+// 1) Arranque: com biometria ativa, a app só abre depois de desbloquear (a simulação "Ver como" abre logo)
+
+// 0) Entrada na própria página (fora da moldura da Google): o telemóvel e o browser podem guardar e preencher a palavra-passe.
+function mostrarLogin(msg) { ['esp', 'bloq', 'escolha'].forEach(function (i) { var x = el(i); if (x) x.style.display = 'none'; }); el('login').style.display = 'flex'; el('lErro').textContent = msg || ''; var b = el('lBtn'); b.disabled = false; b.textContent = 'Entrar'; setTimeout(function () { (el('lEmail').value ? el('lPw') : el('lEmail')).focus(); }, 50); }
+function guardarPw(em, pw, nome) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: em, password: pw, name: nome || em })).catch(function () {}); } catch (e) {} }
+function abrirEsp() { el('login').style.display = 'none'; var x = el('escolha'); if (x) x.style.display = 'none'; var e = el('esp'); e.style.display = 'flex'; e.style.opacity = 1; }
+el('fLogin').onsubmit = function (ev) {
+  ev.preventDefault();
+  var em = el('lEmail').value.trim(), pw = el('lPw').value, b = el('lBtn');
+  if (!em || !pw) { el('lErro').textContent = 'Escreva o email e a palavra-passe.'; return; }
+  b.disabled = true; b.textContent = 'A entrar…'; el('lErro').textContent = '';
+  fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'login', email: em, senha: pw }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { if (!r || !r.ok) throw new Error((r && r.msg) || 'Não foi possível entrar.'); guardarPw(em, pw, r.nome); posEntrada(r); })
+    .catch(function (e) { b.disabled = false; b.textContent = 'Entrar'; el('lErro').textContent = (e && e.message && !/Failed to fetch|NetworkError|JSON/.test(e.message)) ? e.message : 'Sem ligação. Tente de novo.'; });
+};
+el('lPrimeiro').onclick = function () { abrirEsp(); abrir(''); };   // os ecrãs de primeiro acesso e recuperação continuam dentro da Área
+var XL0 = extraLink();   // lido antes de limpar o endereço (mod=loja, simc)
+var BENT = (new URLSearchParams(location.search).get('bent') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80); if (BENT) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // vindo da entrada em app.adalcanede.pt
+function posEntrada(r) {
+  if (r.bo && PRE_ON) { abrirEsp(); PEND = r.bo; preEnviar(); var cod = r.bo; PRE_T = setTimeout(function () { if (PRE_ON) abrir('&bent=' + cod); }, 12000); }   // v393: Backoffice já carregado
+  else if (r.bo) { abrirEsp(); abrir('&bent=' + r.bo); }
+  else if (r.area) location.href = '/teste/?ent=' + encodeURIComponent(r.area);
+  else mostrarLogin('Este email não tem acesso.');
+}
+if (BENT) abrir('&bent=' + BENT);
+else if (lerBio() && lerDev() && !TEMSIM) { el('desb').textContent = tipoDisp() === 'iPhone' ? 'Entrar com Face ID / Touch ID' : 'Entrar com impressão digital'; el('esp').style.display = 'none'; el('bloq').style.display = 'flex'; } else if (TEMSIM) abrir(''); else { mostrarLogin(); preCarregar(); }
+el('desb').onclick = function () {
+el('bloqErro').textContent = '';
+navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: deB64(lerBio()), transports: ['internal'] }] } })
+.then(function () { DESBLOQ = true; el('bloq').style.display = 'none'; el('esp').style.display = 'flex'; el('esp').style.opacity = 1; abrir('&bio=1'); })
+.catch(function () { el('bloqErro').textContent = 'Não foi possível confirmar. Tente de novo.'; });
+};
+var DESBLOQ = false;
+el('semBio').onclick = function () { mostrarLogin(); preCarregar(); }; // a biometria continua ativa para a próxima vez
+// 2) Depois de entrar com email e palavra-passe, propõe ativar a biometria
+window.addEventListener('message', function (e) {
+if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.ada) return;
+var a = e.data.ada;
+if (a === 'pronto' && PRE_ON) { PRONTO = { w: e.source, o: e.origin }; preEnviar(); }   // v393
+if (a === 'login' && PRE_ON) { clearTimeout(PRE_T); PRE_ON = false; esconderEsp(); }
+if (a === 'bentErro' && PRE_ON) { clearTimeout(PRE_T); PRE_ON = false; el('app').removeAttribute('src'); mostrarLogin('Não foi possível entrar. Tente de novo.'); preCarregar(); }
+if (a === 'login' && !(lerBio() && lerDev())) {
+var nao = 0; try { nao = Number(localStorage.getItem(NAOK) || 0); } catch (x) {}
+if (nao > Date.now()) return;
+bioDisponivel().then(function (ok) { if (ok) el('oferta').style.display = 'block'; });
+}
+// o código do dispositivo só é entregue ao Backoffice depois de a biometria ter sido confirmada nesta abertura da app
+if (a === 'pedeDev' && DESBLOQ && lerDev()) e.source.postMessage({ ada: 'dev', dt: lerDev() }, e.origin);
+if (a === 'devInvalido') apagarBio();
+if (a === 'bioOk') { try { if (e.data.dt) localStorage.setItem(DEVK, e.data.dt); } catch (x) {} el('oferta').style.display = 'none'; }
+if (a === 'bioErro') { apagarBio(); el('oferta').style.display = 'none'; alert('Não foi possível ativar: ' + (e.data.m || '')); }
+if (a === 'logout') { if (lerDev()) e.source.postMessage({ ada: 'devApagar', dt: lerDev() }, e.origin); apagarBio(); mostrarLogin(); }
+});
+el('ofNao').onclick = function () { el('oferta').style.display = 'none'; try { localStorage.setItem(NAOK, String(Date.now() + 30 * 864e5)); } catch (e) {} };
+el('ofSim').onclick = function () {
+navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'ADA', id: location.hostname }, user: { id: rnd(16), name: 'ADA Backoffice', displayName: 'ADA – Backoffice' },
+pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
+authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' } } })
+.then(function (c) { try { localStorage.setItem(BIOK, b64(c.rawId)); } catch (e) {} paraArea({ ada: 'ativarBio', nome: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Telemóvel' }); })
+.catch(function () { el('oferta').style.display = 'none'; });
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+</script>
+</body>
+</html>

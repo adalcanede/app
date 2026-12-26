@@ -1,0 +1,21 @@
+{
+  "name": "ADA TESTE – App de testes",
+  "short_name": "ADA Teste",
+  "description": "App de testes da Associação Desportiva de Alcanede: novidades ainda não publicadas (os dados são reais).",
+  "lang": "pt-PT",
+  "id": "/teste/",
+  "start_url": "/teste/?origem=app",
+  "scope": "/teste/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7a3d00",
+  "theme_color": "#EF9F27",
+  "icons": [
+    { "src": "/teste/adat-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/teste/adat-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/teste/adat-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Backoffice de teste", "short_name": "Backoffice", "url": "/teste/bo", "icons": [{ "src": "/teste/adat-192.png", "sizes": "192x192" }] }
+  ]
+}
